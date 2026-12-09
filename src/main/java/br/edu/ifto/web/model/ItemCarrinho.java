@@ -4,6 +4,7 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 
 public class ItemCarrinho implements Serializable {
+
     private static final long serialVersionUID = 1L;
 
     private final Produto produto;
@@ -14,9 +15,17 @@ public class ItemCarrinho implements Serializable {
         this.quantidade = quantidade;
     }
 
-    public Produto getProduto() { return produto; }
-    public int getQuantidade() { return quantidade; }
-    public void incrementar() { quantidade++; }
+    public Produto getProduto() {
+        return produto;
+    }
+
+    public int getQuantidade() {
+        return quantidade;
+    }
+
+    public void incrementar() {
+        this.quantidade++;
+    }
 
     public BigDecimal getSubtotal() {
         return produto.getPreco().multiply(BigDecimal.valueOf(quantidade));

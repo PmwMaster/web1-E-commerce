@@ -18,15 +18,16 @@ import java.util.logging.Logger;
 
 @WebServlet("/login")
 public class LoginServlet extends HttpServlet {
-    private static final Logger LOG = Logger.getLogger(LoginServlet.class.getName());
-    private static final String VIEW = "/WEB-INF/views/login.jsp";
+
+    private static final Logger LOGGER = Logger.getLogger(LoginServlet.class.getName());
+    private static final String LOGIN_JSP = "/WEB-INF/views/login.jsp";
 
     private final UsuarioDAO usuarioDAO = new UsuarioDAO();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        request.getRequestDispatcher(VIEW).forward(request, response);
+        request.getRequestDispatcher(LOGIN_JSP).forward(request, response);
     }
 
     @Override
@@ -35,29 +36,29 @@ public class LoginServlet extends HttpServlet {
         String email = request.getParameter("email");
         String senha = request.getParameter("senha");
 
-        Optional<Usuario> usuario;
+        Optional<Usuario> resultado;
         try {
-            usuario = usuarioDAO.autenticar(email, senha);
-        } catch (DAOException e) {
-            LOG.log(Level.SEVERE, "Erro ao consultar usuário no banco.", e);
-            exibirErro(request, response, email, "Não foi possível acessar o banco de dados. Tente novamente.");
+            resultado = usuarioDAO.autenticar(email, senha);
+        } catch (DAOException ex) {
+            LOGGER.log(Level.SEVERE, "Erro ao consultar usuário durante o login.", ex);
+            mostrarErro(request, response, email, "Não foi possível acessar o banco de dados. Tente novamente.");
             return;
         }
 
-        if (usuario.isPresent()) {
-            HttpSession session = request.getSession();
-            request.changeSessionId(); // evita fixação de sessão, mantendo o carrinho
-            session.setAttribute(AutenticacaoFilter.USUARIO_LOGADO, usuario.get());
+        if (resultado.isPresent()) {
+            HttpSession sessao = request.getSession(true);
+            request.changeSessionId();
+            sessao.setAttribute(AutenticacaoFilter.USUARIO_LOGADO, resultado.get());
             response.sendRedirect(request.getContextPath() + "/");
         } else {
-            exibirErro(request, response, email, "E-mail ou senha inválidos.");
+            mostrarErro(request, response, email, "E-mail ou senha inválidos.");
         }
     }
 
-    private void exibirErro(HttpServletRequest request, HttpServletResponse response, String email, String mensagem)
+    private void mostrarErro(HttpServletRequest request, HttpServletResponse response, String email, String msg)
             throws ServletException, IOException {
-        request.setAttribute("erro", mensagem);
+        request.setAttribute("erro", msg);
         request.setAttribute("email", email);
-        request.getRequestDispatcher(VIEW).forward(request, response);
+        request.getRequestDispatcher(LOGIN_JSP).forward(request, response);
     }
 }

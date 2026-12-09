@@ -8,19 +8,15 @@ import javax.servlet.ServletRequest;
 import javax.servlet.ServletResponse;
 import java.io.IOException;
 
-/**
- * Primeiro filtro da cadeia: garante UTF-8 na leitura dos parâmetros
- * e na escrita da resposta. Mapeado em /* no web.xml.
- */
 public class EncodingFilter implements Filter {
 
-    private String encoding = "UTF-8";
+    private String charset = "UTF-8";
 
     @Override
-    public void init(FilterConfig config) {
-        String valor = config.getInitParameter("encoding");
-        if (valor != null && !valor.trim().isEmpty()) {
-            encoding = valor.trim();
+    public void init(FilterConfig filterConfig) {
+        String param = filterConfig.getInitParameter("encoding");
+        if (param != null && !param.trim().isEmpty()) {
+            charset = param.trim();
         }
     }
 
@@ -28,9 +24,9 @@ public class EncodingFilter implements Filter {
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
             throws IOException, ServletException {
         if (request.getCharacterEncoding() == null) {
-            request.setCharacterEncoding(encoding);
+            request.setCharacterEncoding(charset);
         }
-        response.setCharacterEncoding(encoding);
+        response.setCharacterEncoding(charset);
         chain.doFilter(request, response);
     }
 }

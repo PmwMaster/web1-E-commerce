@@ -12,46 +12,39 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-/**
- * Executado quando a aplicação sobe:
- * - registra a data/hora de inicialização em "inicioAplicacao";
- * - cria o contador "sessoesAtivas" usado pelo {@link SessaoListener};
- * - testa a conexão com o PostgreSQL.
- */
 public class AplicacaoListener implements ServletContextListener {
 
-    private static final Logger LOG = Logger.getLogger(AplicacaoListener.class.getName());
+    private static final Logger LOGGER = Logger.getLogger(AplicacaoListener.class.getName());
 
     public static final String INICIO_APLICACAO = "inicioAplicacao";
     public static final String SESSOES_ATIVAS = "sessoesAtivas";
     public static final String BANCO_DISPONIVEL = "bancoDisponivel";
 
     @Override
-    public void contextInitialized(ServletContextEvent evento) {
-        ServletContext contexto = evento.getServletContext();
-        contexto.setAttribute(INICIO_APLICACAO, new Date());
-        contexto.setAttribute(SESSOES_ATIVAS, new AtomicInteger(0));
-        contexto.setAttribute(BANCO_DISPONIVEL, testarConexao());
+    public void contextInitialized(ServletContextEvent sce) {
+        ServletContext ctx = sce.getServletContext();
+        ctx.setAttribute(INICIO_APLICACAO, new Date());
+        ctx.setAttribute(SESSOES_ATIVAS, new AtomicInteger(0));
+        ctx.setAttribute(BANCO_DISPONIVEL, verificarBanco());
     }
 
-    private boolean testarConexao() {
-        try (Connection conexao = ConnectionFactory.getConnection()) {
-            boolean valida = conexao.isValid(5);
-            if (valida) {
-                LOG.info("Conexão com o PostgreSQL OK: " + ConnectionFactory.getUrl());
+    private boolean verificarBanco() {
+        try (Connection conn = ConnectionFactory.getConnection()) {
+            boolean conectado = conn.isValid(5);
+            if (conectado) {
+                LOGGER.info("PostgreSQL conectado com sucesso em " + ConnectionFactory.getUrl());
             } else {
-                LOG.severe("Conexão com o PostgreSQL inválida: " + ConnectionFactory.getUrl());
+                LOGGER.severe("Conexão com PostgreSQL retornou inválida: " + ConnectionFactory.getUrl());
             }
-            return valida;
-        } catch (SQLException e) {
-            LOG.log(Level.SEVERE, "Falha ao conectar no PostgreSQL (" + ConnectionFactory.getUrl()
-                + "). Verifique se o banco está em execução.", e);
+            return conectado;
+        } catch (SQLException ex) {
+            LOGGER.log(Level.SEVERE, "Não foi possível conectar ao PostgreSQL em " + ConnectionFactory.getUrl(), ex);
             return false;
         }
     }
 
     @Override
-    public void contextDestroyed(ServletContextEvent evento) {
-        LOG.info("Aplicação finalizada.");
+    public void contextDestroyed(ServletContextEvent sce) {
+        LOGGER.info("Aplicação encerrada.");
     }
 }

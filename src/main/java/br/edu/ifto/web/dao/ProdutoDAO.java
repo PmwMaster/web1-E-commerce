@@ -12,44 +12,50 @@ import java.util.Optional;
 
 public class ProdutoDAO {
 
-    private static final String SQL_LISTAR_ATIVOS =
+    private static final String QUERY_ATIVOS =
         "SELECT id, nome, descricao, preco, ativo FROM produto WHERE ativo = TRUE ORDER BY id";
 
-    private static final String SQL_BUSCAR_ATIVO_POR_ID =
+    private static final String QUERY_POR_ID =
         "SELECT id, nome, descricao, preco, ativo FROM produto WHERE id = ? AND ativo = TRUE";
 
     public List<Produto> listarAtivos() {
-        try (Connection conexao = ConnectionFactory.getConnection();
-             PreparedStatement stmt = conexao.prepareStatement(SQL_LISTAR_ATIVOS);
-             ResultSet rs = stmt.executeQuery()) {
-            List<Produto> produtos = new ArrayList<>();
+        List<Produto> lista = new ArrayList<>();
+        try (Connection conn = ConnectionFactory.getConnection();
+             PreparedStatement ps = conn.prepareStatement(QUERY_ATIVOS);
+             ResultSet rs = ps.executeQuery()) {
+
             while (rs.next()) {
-                produtos.add(mapear(rs));
+                lista.add(construirProduto(rs));
             }
-            return produtos;
-        } catch (SQLException e) {
-            throw new DAOException("Erro ao listar produtos.", e);
+            return lista;
+        } catch (SQLException ex) {
+            throw new DAOException("Falha ao carregar lista de produtos.", ex);
         }
     }
 
     public Optional<Produto> buscarAtivoPorId(int id) {
-        try (Connection conexao = ConnectionFactory.getConnection();
-             PreparedStatement stmt = conexao.prepareStatement(SQL_BUSCAR_ATIVO_POR_ID)) {
-            stmt.setInt(1, id);
-            try (ResultSet rs = stmt.executeQuery()) {
-                return rs.next() ? Optional.of(mapear(rs)) : Optional.empty();
+        try (Connection conn = ConnectionFactory.getConnection();
+             PreparedStatement ps = conn.prepareStatement(QUERY_POR_ID)) {
+
+            ps.setInt(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return Optional.of(construirProduto(rs));
+                }
+                return Optional.empty();
             }
-        } catch (SQLException e) {
-            throw new DAOException("Erro ao buscar produto " + id + ".", e);
+        } catch (SQLException ex) {
+            throw new DAOException("Falha ao buscar o produto de id " + id + ".", ex);
         }
     }
 
-    private Produto mapear(ResultSet rs) throws SQLException {
-        return new Produto(
-            rs.getInt("id"),
-            rs.getString("nome"),
-            rs.getString("descricao"),
-            rs.getBigDecimal("preco"),
-            rs.getBoolean("ativo"));
+    private Produto construirProduto(ResultSet rs) throws SQLException {
+        Produto p = new Produto();
+        p.setId(rs.getInt("id"));
+        p.setNome(rs.getString("nome"));
+        p.setDescricao(rs.getString("descricao"));
+        p.setPreco(rs.getBigDecimal("preco"));
+        p.setAtivo(rs.getBoolean("ativo"));
+        return p;
     }
 }

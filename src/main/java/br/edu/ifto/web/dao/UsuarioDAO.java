@@ -10,35 +10,41 @@ import java.util.Optional;
 
 public class UsuarioDAO {
 
-    private static final String SQL_AUTENTICAR =
-        "SELECT id, nome, email, ativo FROM usuario "
-            + "WHERE LOWER(email) = LOWER(?) AND senha = ? AND ativo = TRUE";
+    private static final String QUERY_LOGIN =
+        "SELECT id, nome, email, ativo FROM usuario WHERE LOWER(email) = LOWER(?) AND senha = ? AND ativo = TRUE";
 
-    /**
-     * Retorna o usuário ativo cujo e-mail e senha conferem.
-     * A senha não é carregada no objeto retornado.
-     */
     public Optional<Usuario> autenticar(String email, String senha) {
-        if (email == null || senha == null || email.trim().isEmpty() || senha.isEmpty()) {
+        if (email == null || senha == null) {
             return Optional.empty();
         }
-        try (Connection conexao = ConnectionFactory.getConnection();
-             PreparedStatement stmt = conexao.prepareStatement(SQL_AUTENTICAR)) {
-            stmt.setString(1, email.trim());
-            stmt.setString(2, senha);
-            try (ResultSet rs = stmt.executeQuery()) {
-                return rs.next() ? Optional.of(mapear(rs)) : Optional.empty();
+        String emailLimpo = email.trim();
+        if (emailLimpo.isEmpty() || senha.isEmpty()) {
+            return Optional.empty();
+        }
+
+        try (Connection conn = ConnectionFactory.getConnection();
+             PreparedStatement ps = conn.prepareStatement(QUERY_LOGIN)) {
+
+            ps.setString(1, emailLimpo);
+            ps.setString(2, senha);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return Optional.of(construirUsuario(rs));
+                }
+                return Optional.empty();
             }
-        } catch (SQLException e) {
-            throw new DAOException("Erro ao autenticar usuário.", e);
+        } catch (SQLException ex) {
+            throw new DAOException("Falha ao consultar credenciais do usuário.", ex);
         }
     }
 
-    private Usuario mapear(ResultSet rs) throws SQLException {
-        return new Usuario(
-            rs.getInt("id"),
-            rs.getString("nome"),
-            rs.getString("email"),
-            rs.getBoolean("ativo"));
+    private Usuario construirUsuario(ResultSet rs) throws SQLException {
+        Usuario u = new Usuario();
+        u.setId(rs.getInt("id"));
+        u.setNome(rs.getString("nome"));
+        u.setEmail(rs.getString("email"));
+        u.setAtivo(rs.getBoolean("ativo"));
+        return u;
     }
 }

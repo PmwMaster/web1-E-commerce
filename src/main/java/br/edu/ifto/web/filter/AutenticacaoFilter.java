@@ -10,11 +10,6 @@ import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 import java.io.IOException;
 
-/**
- * Controle de acesso centralizado. Mapeado no web.xml para
- * /produtos, /carrinho, /carrinho/*, /checkout e /pedidos.
- * Os recursos /, /login e /assets/* não passam por este filtro.
- */
 public class AutenticacaoFilter implements Filter {
 
     public static final String USUARIO_LOGADO = "usuarioLogado";
@@ -22,16 +17,14 @@ public class AutenticacaoFilter implements Filter {
     @Override
     public void doFilter(ServletRequest req, ServletResponse res, FilterChain chain)
             throws IOException, ServletException {
-        HttpServletRequest request = (HttpServletRequest) req;
-        HttpServletResponse response = (HttpServletResponse) res;
+        HttpServletRequest httpReq = (HttpServletRequest) req;
+        HttpServletResponse httpRes = (HttpServletResponse) res;
 
-        HttpSession session = request.getSession(false); // não cria sessão nova
-        boolean autenticado = session != null && session.getAttribute(USUARIO_LOGADO) != null;
-
-        if (autenticado) {
-            chain.doFilter(request, response);
+        HttpSession sessao = httpReq.getSession(false);
+        if (sessao != null && sessao.getAttribute(USUARIO_LOGADO) != null) {
+            chain.doFilter(httpReq, httpRes);
         } else {
-            response.sendRedirect(request.getContextPath() + "/login");
+            httpRes.sendRedirect(httpReq.getContextPath() + "/login");
         }
     }
 }

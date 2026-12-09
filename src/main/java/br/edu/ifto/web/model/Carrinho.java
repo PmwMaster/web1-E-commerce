@@ -5,12 +5,9 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
 
-/**
- * Carrinho de compras mantido na HttpSession (atributo "carrinho").
- */
 public class Carrinho implements Serializable {
+
     private static final long serialVersionUID = 1L;
 
     private final List<ItemCarrinho> itens = new ArrayList<>();
@@ -20,14 +17,13 @@ public class Carrinho implements Serializable {
     }
 
     public void adicionar(Produto produto) {
-        Optional<ItemCarrinho> existente = itens.stream()
-            .filter(item -> item.getProduto().getId() == produto.getId())
-            .findFirst();
-        if (existente.isPresent()) {
-            existente.get().incrementar();
-        } else {
-            itens.add(new ItemCarrinho(produto, 1));
+        for (ItemCarrinho item : itens) {
+            if (item.getProduto().getId() == produto.getId()) {
+                item.incrementar();
+                return;
+            }
         }
+        itens.add(new ItemCarrinho(produto, 1));
     }
 
     public void remover(int idProduto) {
@@ -43,12 +39,18 @@ public class Carrinho implements Serializable {
     }
 
     public int getQuantidadeTotal() {
-        return itens.stream().mapToInt(ItemCarrinho::getQuantidade).sum();
+        int total = 0;
+        for (ItemCarrinho item : itens) {
+            total += item.getQuantidade();
+        }
+        return total;
     }
 
     public BigDecimal getValorTotal() {
-        return itens.stream()
-            .map(ItemCarrinho::getSubtotal)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal soma = BigDecimal.ZERO;
+        for (ItemCarrinho item : itens) {
+            soma = soma.add(item.getSubtotal());
+        }
+        return soma;
     }
 }

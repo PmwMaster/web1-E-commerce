@@ -3,10 +3,8 @@ package br.edu.ifto.web.model;
 import java.io.Serializable;
 import java.math.BigDecimal;
 
-/**
- * JavaBean que representa a tabela {@code pedido_item}.
- */
 public class PedidoItem implements Serializable {
+
     private static final long serialVersionUID = 1L;
 
     private int id;
@@ -23,17 +21,37 @@ public class PedidoItem implements Serializable {
         this.precoUnitario = precoUnitario;
     }
 
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
+    public int getId() {
+        return id;
+    }
 
-    public Produto getProduto() { return produto; }
-    public void setProduto(Produto produto) { this.produto = produto; }
+    public void setId(int id) {
+        this.id = id;
+    }
 
-    public int getQuantidade() { return quantidade; }
-    public void setQuantidade(int quantidade) { this.quantidade = quantidade; }
+    public Produto getProduto() {
+        return produto;
+    }
 
-    public BigDecimal getPrecoUnitario() { return precoUnitario; }
-    public void setPrecoUnitario(BigDecimal precoUnitario) { this.precoUnitario = precoUnitario; }
+    public void setProduto(Produto produto) {
+        this.produto = produto;
+    }
+
+    public int getQuantidade() {
+        return quantidade;
+    }
+
+    public void setQuantidade(int quantidade) {
+        this.quantidade = quantidade;
+    }
+
+    public BigDecimal getPrecoUnitario() {
+        return precoUnitario;
+    }
+
+    public void setPrecoUnitario(BigDecimal precoUnitario) {
+        this.precoUnitario = precoUnitario;
+    }
 
     public BigDecimal getSubtotal() {
         return precoUnitario.multiply(BigDecimal.valueOf(quantidade));

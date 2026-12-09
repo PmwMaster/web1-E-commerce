@@ -4,27 +4,21 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 
-/**
- * Fábrica de conexões JDBC com o PostgreSQL.
- *
- * <p>A configuração é lida (nesta ordem) de propriedades de sistema (-DDB_URL=...),
- * variáveis de ambiente ou dos valores padrão abaixo, que funcionam tanto no
- * GitHub Codespaces quanto com o PostgreSQL local.</p>
- *
- * <p>Cada chamada abre uma conexão nova, que deve ser fechada pelo chamador
- * (try-with-resources). Conexões nunca são guardadas em sessão ou no ServletContext.</p>
- */
 public final class ConnectionFactory {
 
-    private static final String URL = config("DB_URL", "jdbc:postgresql://localhost:5432/loja");
-    private static final String USUARIO = config("DB_USER", "postgres");
-    private static final String SENHA = config("DB_PASSWORD", "postgres");
+    private static final String DEFAULT_URL = "jdbc:postgresql://localhost:5432/loja";
+    private static final String DEFAULT_USER = "postgres";
+    private static final String DEFAULT_PASS = "postgres";
+
+    private static final String DB_URL = lerConfiguracao("DB_URL", DEFAULT_URL);
+    private static final String DB_USER = lerConfiguracao("DB_USER", DEFAULT_USER);
+    private static final String DB_PASSWORD = lerConfiguracao("DB_PASSWORD", DEFAULT_PASS);
 
     static {
         try {
             Class.forName("org.postgresql.Driver");
-        } catch (ClassNotFoundException e) {
-            throw new ExceptionInInitializerError("Driver JDBC do PostgreSQL não encontrado no classpath.");
+        } catch (ClassNotFoundException ex) {
+            throw new ExceptionInInitializerError("Driver PostgreSQL JDBC ausente no classpath.");
         }
     }
 
@@ -32,18 +26,22 @@ public final class ConnectionFactory {
     }
 
     public static Connection getConnection() throws SQLException {
-        return DriverManager.getConnection(URL, USUARIO, SENHA);
+        return DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
     }
 
     public static String getUrl() {
-        return URL;
+        return DB_URL;
     }
 
-    private static String config(String chave, String padrao) {
-        String valor = System.getProperty(chave);
-        if (valor == null || valor.trim().isEmpty()) {
-            valor = System.getenv(chave);
+    private static String lerConfiguracao(String nome, String valorPadrao) {
+        String prop = System.getProperty(nome);
+        if (prop != null && !prop.trim().isEmpty()) {
+            return prop.trim();
         }
-        return (valor == null || valor.trim().isEmpty()) ? padrao : valor.trim();
+        String env = System.getenv(nome);
+        if (env != null && !env.trim().isEmpty()) {
+            return env.trim();
+        }
+        return valorPadrao;
     }
 }

@@ -9,7 +9,6 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
-/** Exibe (GET) e esvazia (DELETE) o carrinho da sessão. Protegido pelo AutenticacaoFilter. */
 @WebServlet("/carrinho")
 public class CarrinhoServlet extends HttpServlet {
 
