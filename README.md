@@ -38,17 +38,9 @@ Para parar a aplicação: `Ctrl + C` no terminal.
 ### Comandos úteis
 
 ```bash
-mvn package                    # apenas compilar (gera target/loja-web-sessao.war)
-mvn package cargo:run          # compilar e executar em http://localhost:8080/
-psql -h localhost -U postgres -d loja   # senha: postgres (se o cliente psql estiver instalado)
-```
-
-### Executar localmente com Docker (opcional)
-
-```bash
-docker compose up --build      # PostgreSQL + Tomcat → http://localhost:8080/
-# se a porta 5432 já estiver ocupada por outro PostgreSQL:
-DB_PORT=5433 docker compose up --build
+mvn package                             # compilar (gera target/loja-web-sessao.war)
+mvn package cargo:run                   # compilar e executar em http://localhost:8080/
+psql -h localhost -U postgres -d loja   # senha: postgres
 ```
 
 A conexão é configurável pelas variáveis `DB_URL`, `DB_USER` e `DB_PASSWORD`
