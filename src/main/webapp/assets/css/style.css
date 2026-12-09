@@ -4,9 +4,16 @@
 
 body {
     margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
     font-family: Arial, Helvetica, sans-serif;
     background: #f4f7f4;
     color: #333;
+}
+
+main {
+    flex: 1;
 }
 
 .container {
@@ -68,10 +75,15 @@ body {
     margin-left: 4px;
     padding: 0 6px;
     border-radius: 20px;
-    background: #ffffff;
-    color: #359830;
+    background: #359830;
+    color: #ffffff;
     font-size: 12px;
     font-weight: bold;
+}
+
+.menu a.ativo .contador {
+    background: #ffffff;
+    color: #359830;
 }
 
 .hero {
@@ -156,9 +168,17 @@ body {
     border: 1px solid #359830;
 }
 
+.btn-secundario:hover {
+    background: #edf6ed;
+}
+
 .btn-perigo {
     background: #e63946;
     color: white;
+}
+
+.btn-perigo:hover {
+    background: #c92d3a;
 }
 
 .btn-bloco {
@@ -180,7 +200,7 @@ body {
 }
 
 .card h3,
-.card a,
+.card a:not(.btn),
 .preco {
     color: #359830;
 }
@@ -191,9 +211,18 @@ body {
     color: #666;
 }
 
-.card a {
+.card a:not(.btn) {
     text-decoration: none;
     font-weight: bold;
+}
+
+.card a.btn-primario,
+.card a.btn-perigo {
+    color: white;
+}
+
+.card a.btn-secundario {
+    color: #359830;
 }
 
 .grade-produtos {
@@ -222,6 +251,10 @@ body {
 
 .produto-descricao {
     min-height: 45px;
+}
+
+.produto-card form {
+    margin-top: auto;
 }
 
 .preco {
@@ -509,8 +542,16 @@ body {
     color: #2d2d2d !important;
 }
 
+.checkout-acoes {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 25px;
+    flex-wrap: wrap;
+}
+
 .form-confirmar {
-    margin: 25px 0 10px;
+    margin: 0;
 }
 
 .form-confirmar .btn:disabled {

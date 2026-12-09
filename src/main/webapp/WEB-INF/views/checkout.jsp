@@ -55,15 +55,14 @@
         </p>
     </section>
 
-    <form action="${pageContext.request.contextPath}/pedidos" method="post" class="form-confirmar">
-        <button class="btn btn-primario" type="submit">
-            Confirmar pedido
-        </button>
-    </form>
-
-    <p>
-        <a href="${pageContext.request.contextPath}/carrinho">Voltar ao carrinho</a>
-    </p>
+    <div class="checkout-acoes">
+        <form action="${pageContext.request.contextPath}/pedidos" method="post" class="form-confirmar">
+            <button class="btn btn-primario" type="submit">
+                Confirmar pedido
+            </button>
+        </form>
+        <a class="btn btn-secundario" href="${pageContext.request.contextPath}/carrinho">Voltar ao carrinho</a>
+    </div>
 </main>
 
 <%@ include file="/WEB-INF/views/fragmentos/rodape.jspf" %>
