@@ -60,10 +60,6 @@
                 Entrar
             </button>
         </form>
-
-        <div class="login-ajuda">
-            <p>Usuário de teste: <strong>cristiano@email.com</strong> / <strong>123456</strong></p>
-        </div>
     </section>
 </main>
 
