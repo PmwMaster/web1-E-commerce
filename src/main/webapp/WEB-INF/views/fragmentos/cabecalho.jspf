@@ -1,0 +1,26 @@
+<%-- Cabeçalho comum. Antes do include, a página define: <c:set var="menuAtivo" value="inicio|produtos|carrinho|pedidos|login"/> --%>
+<header class="topo">
+    <div class="container topo-conteudo">
+        <div>
+            <h1>Loja Web</h1>
+            <span>Programação para Web I</span>
+        </div>
+        <nav class="menu">
+            <a class="${menuAtivo == 'inicio' ? 'ativo' : ''}" href="${pageContext.request.contextPath}/">Início</a>
+            <a class="${menuAtivo == 'produtos' ? 'ativo' : ''}" href="${pageContext.request.contextPath}/produtos">Produtos</a>
+            <a class="${menuAtivo == 'carrinho' ? 'ativo' : ''}" href="${pageContext.request.contextPath}/carrinho">Carrinho<c:if test="${sessionScope.carrinho.quantidadeTotal > 0}"> <span class="contador"><c:out value="${sessionScope.carrinho.quantidadeTotal}"/></span></c:if></a>
+            <c:choose>
+                <c:when test="${not empty sessionScope.usuarioLogado}">
+                    <a class="${menuAtivo == 'pedidos' ? 'ativo' : ''}" href="${pageContext.request.contextPath}/pedidos">Meus pedidos</a>
+                    <div class="usuario-painel">
+                        <span class="usuario-logado">Olá, <c:out value="${sessionScope.usuarioLogado.nome}"/></span>
+                        <a class="btn-sair" href="${pageContext.request.contextPath}/logout">Sair</a>
+                    </div>
+                </c:when>
+                <c:otherwise>
+                    <a class="btn-entrar" href="${pageContext.request.contextPath}/login">Entrar</a>
+                </c:otherwise>
+            </c:choose>
+        </nav>
+    </div>
+</header>

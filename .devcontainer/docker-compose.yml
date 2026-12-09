@@ -1,0 +1,30 @@
+# Ambiente do GitHub Codespaces:
+#  - app: container de desenvolvimento (Java 17 + Maven), onde a aplicação é compilada e executada;
+#  - db : PostgreSQL 16, inicializado com os scripts de db/init.
+# O "app" compartilha a rede do "db" (network_mode), então o banco é acessado em localhost:5432.
+services:
+  app:
+    image: mcr.microsoft.com/devcontainers/java:1-17-bookworm
+    volumes:
+      - ../..:/workspaces:cached
+    command: sleep infinity
+    network_mode: service:db
+    environment:
+      DB_URL: jdbc:postgresql://localhost:5432/loja
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      TZ: America/Araguaina
+
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: loja
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ../db/init:/docker-entrypoint-initdb.d:ro
+
+volumes:
+  postgres-data:

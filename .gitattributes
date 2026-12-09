@@ -1,0 +1,4 @@
+# Mantém fim de linha LF (os scripts .sh precisam rodar no Linux do Codespaces)
+* text=auto eol=lf
+*.png binary
+*.jpg binary

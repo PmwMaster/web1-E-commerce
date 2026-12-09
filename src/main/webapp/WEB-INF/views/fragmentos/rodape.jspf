@@ -1,0 +1,10 @@
+<%-- Rodapé comum: dados registrados no ServletContext pelos Listeners. --%>
+<footer>
+    <div class="container">
+        Programação para Web I
+        <div class="rodape-info">
+            <span>Aplicação iniciada em: <strong><fmt:formatDate value="${applicationScope.inicioAplicacao}" pattern="dd/MM/yyyy HH:mm:ss" timeZone="America/Araguaina"/></strong></span>
+            <span>Sessões ativas: <strong><c:out value="${applicationScope.sessoesAtivas}"/></strong></span>
+        </div>
+    </div>
+</footer>
