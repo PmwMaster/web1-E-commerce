@@ -133,3 +133,16 @@ src/main/webapp/
 - `Connection` nunca é guardada em `HttpSession` ou `ServletContext` (aberta e fechada em cada operação).
 - O controle de acesso é feito somente pelo `AutenticacaoFilter`, não repetido nos Servlets.
 - Pedido e itens são gravados em uma única transação.
+
+## Evidências e Capturas de Tela
+
+- **URL pública (GitHub Codespaces):** https://redesigned-space-adventure-4j6vpg67gg57h79r4-8080.app.github.dev/
+
+### 1. Aplicação em execução (/produtos)
+![Aplicação em execução](prints/01-aplicacao-executando.png)
+
+### 2. Página de checkout (/checkout)
+![Página de checkout](prints/02-pagina-checkout.png)
+
+### 3. Redirecionamento para login ao acessar recurso protegido sem autenticação (/produtos -> /login)
+![Redirecionamento para login](prints/03-redirecionamento-login.png)
